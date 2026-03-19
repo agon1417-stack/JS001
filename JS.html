@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>嘉拾設計 Jiashi Design | 尊榮至上 極致品味</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dark: '#0D0D12',
+                        gold: '#D4AF37',
+                        champagne: '#F7E7CE',
+                    },
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'serif'],
+                    },
+                    backgroundImage: {
+                        'gold-gradient': 'linear-gradient(to right, #D4AF37, #F7E7CE, #D4AF37)',
+                        'dark-gradient': 'linear-gradient(to bottom, rgba(13,13,18,0.3) 0%, rgba(13,13,18,0.9) 100%)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- CDNs as requested -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+
+    <style>
+        body {
+            background-color: #0D0D12;
+            color: #ffffff;
+            overflow-x: hidden;
+            cursor: none; /* Hide default cursor for custom cursor */
+        }
+
+        /* Custom Cursor */
+        #custom-cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 20px;
+            height: 20px;
+            background-color: #ffffff;
+            border-radius: 50%;
+            pointer-events: none;
+            mix-blend-mode: difference;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s ease, height 0.3s ease;
+        }
+        
+        #custom-cursor.hover-effect {
+            width: 60px;
+            height: 60px;
+        }
+
+        /* Noise Texture Overlay */
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9998;
+            opacity: 0.04;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Glassmorphism utilities */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Text reveal utility */
+        .reveal-text {
+            clip-path: polygon(0 0, 100% 0, 100% 100%, 0% 100%);
+        }
+        
+        .char {
+            display: inline-block;
+            transform: translateY(100%);
+            opacity: 0;
+        }
+
+        /* Smooth Image Hover */
+        .img-hover-zoom {
+            overflow: hidden;
+        }
+        .img-hover-zoom img {
+            transition: transform 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        .group:hover .img-hover-zoom img {
+            transform: scale(1.08);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-gold selection:text-dark">
+
+    <!-- Custom Cursor -->
+    <div id="custom-cursor"></div>
+    
+    <!-- Noise Texture -->
+    <div class="noise-overlay"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 top-0 transition-all duration-500" id="navbar">
+        <div class="glass-panel mx-4 md:mx-8 mt-4 md:mt-6 rounded-full px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-2 cursor-hover">
+                <span class="font-serif text-2xl font-bold tracking-tighter text-champagne">Jiashi.</span>
+                <span class="hidden md:inline text-xs tracking-[0.3em] font-light text-white/50 border-l border-white/20 pl-3 ml-1">嘉拾設計</span>
+            </div>
+            
+            <div class="hidden md:flex items-center gap-8 text-sm tracking-widest font-light text-white/70">
+                <a href="#philosophy" class="hover:text-champagne transition-colors cursor-hover">品牌哲學</a>
+                <a href="#expertise" class="hover:text-champagne transition-colors cursor-hover">核心價值</a>
+                <a href="#portfolio" class="hover:text-champagne transition-colors cursor-hover">美學展演</a>
+            </div>
+
+            <a href="#contact" class="cursor-hover group relative overflow-hidden rounded-full bg-white/10 px-6 py-2 border border-white/20 transition-all hover:bg-white hover:text-dark hover:border-white">
+                <span class="relative z-10 text-sm tracking-widest font-medium transition-colors">立即預約</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative h-screen w-full flex items-center justify-center overflow-hidden">
+        <!-- Background Image with Gradient Overlay -->
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1600164318043-c603fc6e4e58?q=80&w=2070&auto=format&fit=crop" alt="Dark Marble Texture" class="w-full h-full object-cover opacity-60" />
+            <div class="absolute inset-0 bg-dark-gradient"></div>
+            <!-- Dynamic radial glow -->
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(212,175,55,0.08)_0%,transparent_60%)]"></div>
+        </div>
+
+        <div class="relative z-10 text-center px-4 max-w-5xl mx-auto mt-20">
+            <p class="hero-element text-gold tracking-[0.5em] text-xs md:text-sm uppercase mb-6 font-light">The Ultimate Taste & Aesthetics</p>
+            
+            <h1 class="font-serif text-5xl md:text-7xl lg:text-8xl font-bold leading-tight mb-8">
+                <span class="block text-transparent bg-clip-text bg-gold-gradient hero-title-line">尊榮至上</span>
+                <span class="block text-white mt-2 hero-title-line">極致品味</span>
+            </h1>
+            
+            <p class="hero-element text-white/60 font-light tracking-widest leading-relaxed max-w-2xl mx-auto text-sm md:text-base">
+                嘉拾設計，專注於高端平面設計、品牌識別與藝術指導。<br class="hidden md:block">以時尚語彙與藝術視角，為您的品牌注入獨一無二的奢華靈魂。
+            </p>
+            
+            <div class="hero-element mt-12 flex flex-col items-center justify-center">
+                <div class="w-[1px] h-16 bg-gradient-to-b from-gold/50 to-transparent animate-pulse"></div>
+                <span class="text-[10px] tracking-[0.3em] text-white/40 mt-4 uppercase">Scroll to explore</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Value Proposition Section -->
+    <section id="expertise" class="py-32 px-4 md:px-8 relative bg-dark">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-20 section-header">
+                <div>
+                    <h2 class="font-serif text-4xl md:text-5xl text-white mb-4">核心價值<span class="text-gold">.</span></h2>
+                    <p class="text-white/50 tracking-widest font-light text-sm">以藝術與時尚的雙重視角，重新定義品牌美學。</p>
+                </div>
+                <div class="hidden md:block text-gold">
+                    <iconify-icon icon="ph:diamond-thin" width="40"></iconify-icon>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Card 1 -->
+                <div class="group glass-panel rounded-2xl p-6 flex flex-col gap-6 value-card">
+                    <div class="img-hover-zoom rounded-xl w-full h-64 overflow-hidden relative">
+                        <div class="absolute inset-0 bg-dark/20 group-hover:bg-transparent transition-all z-10"></div>
+                        <img src="https://images.unsplash.com/photo-1600607686527-6fb886090705?q=80&w=2000&auto=format&fit=crop" alt="尊榮至上" class="w-full h-full object-cover grayscale opacity-80 group-hover:grayscale-0 group-hover:opacity-100" />
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="text-gold font-serif italic">01</span>
+                            <h3 class="text-xl tracking-widest font-medium text-white">尊榮至上</h3>
+                        </div>
+                        <p class="text-sm text-white/50 leading-loose font-light">量身打造獨一無二的品牌視覺，透過考究的材質與精準的排版，展現無與倫比的奢華格調與頂級體驗。</p>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="group glass-panel rounded-2xl p-6 flex flex-col gap-6 value-card translate-y-0 md:translate-y-12">
+                    <div class="img-hover-zoom rounded-xl w-full h-64 overflow-hidden relative">
+                        <div class="absolute inset-0 bg-dark/20 group-hover:bg-transparent transition-all z-10"></div>
+                        <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=2070&auto=format&fit=crop" alt="時尚語彙" class="w-full h-full object-cover grayscale opacity-80 group-hover:grayscale-0 group-hover:opacity-100" />
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="text-gold font-serif italic">02</span>
+                            <h3 class="text-xl tracking-widest font-medium text-white">時尚語彙</h3>
+                        </div>
+                        <p class="text-sm text-white/50 leading-loose font-light">緊貼國際高端品牌的視覺趨勢，讓每一個設計細節都散發前衛與優雅，建立令人過目難忘的品牌印象。</p>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="group glass-panel rounded-2xl p-6 flex flex-col gap-6 value-card">
+                    <div class="img-hover-zoom rounded-xl w-full h-64 overflow-hidden relative">
+                        <div class="absolute inset-0 bg-dark/20 group-hover:bg-transparent transition-all z-10"></div>
+                        <img src="https://images.unsplash.com/photo-1618220179428-22790b46a0eb?q=80&w=2000&auto=format&fit=crop" alt="藝術視角" class="w-full h-full object-cover grayscale opacity-80 group-hover:grayscale-0 group-hover:opacity-100" />
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="text-gold font-serif italic">03</span>
+                            <h3 class="text-xl tracking-widest font-medium text-white">藝術視角</h3>
+                        </div>
+                        <p class="text-sm text-white/50 leading-loose font-light">突破傳統商業設計的框架，以純粹的藝術美學為基底，賦予品牌深厚的文化底蘊與收藏價值。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA Section -->
+    <section id="contact" class="py-40 px-4 relative overflow-hidden flex items-center justify-center min-h-[80vh]">
+        <!-- Background element -->
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1579546929662-711aa81148cf?q=80&w=2070&auto=format&fit=crop" alt="Abstract Dark Gold" class="w-full h-full object-cover opacity-20" />
+            <div class="absolute inset-0 bg-dark/80 backdrop-blur-sm"></div>
+        </div>
+
+        <div class="relative z-10 text-center glass-panel p-12 md:p-24 rounded-3xl max-w-4xl mx-auto cta-container">
+            <iconify-icon icon="ph:sparkle-thin" width="48" class="text-gold mb-8 mx-auto"></iconify-icon>
+            <h2 class="font-serif text-4xl md:text-6xl text-white mb-6">開啟您的品牌昇華之旅</h2>
+            <p class="text-white/60 font-light tracking-widest mb-12 max-w-lg mx-auto leading-relaxed text-sm md:text-base">
+                不論是頂級品牌識別、精緻商業攝影排版，或是質感商品陳列。嘉拾設計將為您創造跨越時間的美學共鳴。
+            </p>
+            <a href="#" class="cursor-hover inline-flex items-center justify-center gap-4 bg-white text-dark px-10 py-5 rounded-full text-sm tracking-[0.2em] font-medium hover:bg-gold hover:text-white transition-all duration-300 transform hover:scale-105 group">
+                立即預約諮詢
+                <iconify-icon icon="ph:arrow-right-thin" width="20" class="group-hover:translate-x-1 transition-transform"></iconify-icon>
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 bg-dark py-12 px-8 relative z-10">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="flex items-center gap-2">
+                <span class="font-serif text-xl font-bold text-white">Jiashi.</span>
+                <span class="text-xs tracking-[0.2em] font-light text-white/40">嘉拾設計有限公司</span>
+            </div>
+            
+            <div class="flex gap-6 text-white/40">
+                <a href="#" class="hover:text-gold transition-colors cursor-hover"><iconify-icon icon="ph:instagram-logo-thin" width="24"></iconify-icon></a>
+                <a href="#" class="hover:text-gold transition-colors cursor-hover"><iconify-icon icon="ph:envelope-thin" width="24"></iconify-icon></a>
+                <a href="#" class="hover:text-gold transition-colors cursor-hover"><iconify-icon icon="ph:behance-logo-thin" width="24"></iconify-icon></a>
+            </div>
+
+            <p class="text-[10px] tracking-[0.2em] text-white/30 uppercase">
+                &copy; 2026 Jiashi Design Co., Ltd. All rights reserved.
+            </p>
+        </div>
+    </footer>
+
+    <!-- GSAP Animations & Logic -->
+    <script>
+        // Register ScrollTrigger
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Custom Cursor Logic
+        const cursor = document.getElementById('custom-cursor');
+        const hoverElements = document.querySelectorAll('.cursor-hover, a, button');
+
+        window.addEventListener('mousemove', (e) => {
+            gsap.to(cursor, {
+                x: e.clientX,
+                y: e.clientY,
+                duration: 0.1,
+                ease: "power2.out"
+            });
+        });
+
+        hoverElements.forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('hover-effect'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('hover-effect'));
+        });
+
+        // Hide cursor when leaving window
+        document.addEventListener('mouseleave', () => gsap.to(cursor, {opacity: 0, duration: 0.2}));
+        document.addEventListener('mouseenter', () => gsap.to(cursor, {opacity: 1, duration: 0.2}));
+
+        // Initial Loader / Hero Animation
+        const tl = gsap.timeline();
+
+        // Simple text reveal logic for Hero titles
+        const titles = document.querySelectorAll('.hero-title-line');
+        titles.forEach(title => {
+            const text = title.textContent;
+            title.innerHTML = '';
+            title.classList.add('reveal-text');
+            text.split('').forEach(char => {
+                const span = document.createElement('span');
+                span.textContent = char;
+                span.className = 'char';
+                title.appendChild(span);
+            });
+        });
+
+        // Run animations after slight delay
+        setTimeout(() => {
+            tl.to('.char', {
+                y: '0%',
+                opacity: 1,
+                duration: 1.2,
+                stagger: 0.05,
+                ease: "power4.out"
+            })
+            .fromTo('.hero-element', {
+                y: 30,
+                opacity: 0
+            }, {
+                y: 0,
+                opacity: 1,
+                duration: 1,
+                stagger: 0.2,
+                ease: "power3.out"
+            }, "-=0.8");
+        }, 300);
+
+        // Navbar blur effect on scroll
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                nav.classList.add('py-2');
+            } else {
+                nav.classList.remove('py-2');
+            }
+        });
+
+        // Value Cards Scroll Animation
+        gsap.from(".section-header", {
+            scrollTrigger: {
+                trigger: "#expertise",
+                start: "top 80%",
+            },
+            y: 50,
+            opacity: 0,
+            duration: 1,
+            ease: "power3.out"
+        });
+
+        gsap.from(".value-card", {
+            scrollTrigger: {
+                trigger: "#expertise",
+                start: "top 60%",
+            },
+            y: 80,
+            opacity: 0,
+            duration: 1.2,
+            stagger: 0.2,
+            ease: "power4.out"
+        });
+
+        // CTA Scroll Animation
+        gsap.from(".cta-container", {
+            scrollTrigger: {
+                trigger: "#contact",
+                start: "top 75%",
+            },
+            scale: 0.95,
+            y: 50,
+            opacity: 0,
+            duration: 1.5,
+            ease: "expo.out"
+        });
+    </script>
+</body>
+</html>
